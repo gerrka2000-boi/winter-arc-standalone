@@ -7,12 +7,13 @@ bundle = root / "public/_assets/app-CVQaN7kl.js"
 if not bundle.exists():
     raise SystemExit("ERROR: expected Winter Arc app bundle not found")
 s = bundle.read_text()
-start = s.find(",l=\`https://floot.com\`")
+tick = chr(96)
+start = s.find(",l=" + tick + "https://floot.com" + tick)
 end = s.find("function de(e)", start)
 if start < 0 or end < 0:
     raise SystemExit(f"ERROR: auth block anchors missing (start={start}, end={end})")
 s = s[:start] + ";function de(e)" + s[end + len("function de(e)"):]
-native_guard = "window.location.protocol===\`capacitor:\`||window.location.hostname===\`localhost\`"
+native_guard = "window.location.protocol===" + tick + "capacitor:" + tick + "||window.location.hostname===" + tick + "localhost" + tick
 if s.count(native_guard) != 1:
     raise SystemExit(f"ERROR: expected one native Floot bridge guard, found {s.count(native_guard)}")
 s = s.replace(native_guard, "false", 1)
