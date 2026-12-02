@@ -79,6 +79,14 @@ jobs:
           fi
           keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey | grep -E 'SHA256:|SHA-256:'
 
+      - name: Inspect Android signing configuration
+        run: |
+          set -euxo pipefail
+          find extracted/android -type f \( -name '*.keystore' -o -name '*.jks' \) -print
+          grep -RniE 'signingConfig|storeFile|storePassword|keyAlias|keyPassword' extracted/android/app --include='*.gradle' --include='*.kts' || true
+          cd extracted/android
+          ./gradlew --no-daemon :app:signingReport
+
       - name: Remove invalid AAPT2 override
         run: |
           set -euxo pipefail
