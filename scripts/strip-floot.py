@@ -74,6 +74,7 @@ print("PACKAGE ID replacements:", changed)
 manifest = android / "app/src/main/AndroidManifest.xml"
 if manifest.exists():
     ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+    ET.register_namespace("tools", "http://schemas.android.com/tools")
     tree = ET.parse(manifest)
     manifest_root = tree.getroot()
     parents = {child: parent for parent in manifest_root.iter() for child in parent}
@@ -89,6 +90,14 @@ if manifest.exists():
         parent = parents.get(target)
         if parent is not None:
             parent.remove(target)
+    android_ns = "{http://schemas.android.com/apk/res/android}"
+    tools_ns = "{http://schemas.android.com/tools}"
+    for element in list(manifest_root):
+        if element.tag.split("}")[-1] in {"uses-permission", "uses-permission-sdk-23"}:
+            permission = element.attrib.get(android_ns + "name", "")
+            if permission in {"android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE"}:
+                element.attrib[tools_ns + "node"] = "remove"
+                print("BLOCKED merged permission:", permission)
     tree.write(manifest, encoding="utf-8", xml_declaration=True)
     if "FlootLinkRouterActivity" in manifest.read_text():
         raise SystemExit("ERROR: Floot link router remains in AndroidManifest.xml")
