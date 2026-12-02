@@ -1,0 +1,51 @@
+name: Inspect and build Winter Arc APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/android-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inspect source archive
+        shell: bash
+        run: |
+          set -euxo pipefail
+          ARCHIVE="$(find . -maxdepth 1 -name 'mobile-builds-*.zip' -print -quit)"
+          test -n "$ARCHIVE"
+          unzip -q "$ARCHIVE" -d extracted
+          echo '--- project files ---'
+          find extracted -maxdepth 5 -type f | sort | head -250
+          echo '--- Android project roots ---'
+          find extracted -name gradlew -o -name settings.gradle -o -name settings.gradle.kts
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Build debug APK
+        shell: bash
+        run: |
+          set -euxo pipefail
+          cd extracted/android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: winter-arc-debug-apk
+          path: extracted/android/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
