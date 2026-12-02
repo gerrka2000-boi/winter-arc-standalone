@@ -191,15 +191,13 @@ if old_pkg.exists():
             pass
 print("REMOVED FlootLinkRouterActivity.java; moved MainActivity to", new_pkg)
 
-# Temporary diagnostic: inspect the actual persisted state and view entry points.
-for diagnostic_file in (root / "public").rglob("*.js"):
+# Temporary diagnostic: expose the app component source for calendar integration analysis.
+for diagnostic_file in (root / "public").rglob("_index-*.js"):
     diagnostic_text = diagnostic_file.read_text(errors="ignore")
-    for diagnostic_marker in ("winter-arc-local-v1", "localStorage", "completed", "workouts", "habits", "createRoot"):
-        diagnostic_index = diagnostic_text.find(diagnostic_marker)
-        if diagnostic_index >= 0:
-            print("APP MODEL DIAGNOSTIC", diagnostic_file, diagnostic_marker, diagnostic_text[max(0, diagnostic_index-700):diagnostic_index+1300])
-
-# Report remaining integration markers for the audit.
+    component_start = diagnostic_text.find("function m(){")
+    if component_start >= 0:
+        print("APP COMPONENT SOURCE", diagnostic_file, diagnostic_text[component_start:component_start+18000])
+\n# Report remaining integration markers for the audit.
 needles = (
     "floot.com", "wint.floot.app", "native-exchange", "native-renew",
     "app-access-native", "This app is private", "FlootLinkRouterActivity",
