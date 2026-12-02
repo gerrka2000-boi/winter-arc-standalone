@@ -68,7 +68,7 @@ for base in (root / "public",):
 # Make every section visible at once on narrow phones; no hidden horizontal tabs.
 for p in (root / "public").rglob("*.css"):
     css = p.read_text(errors="ignore")
-    match = re.search(r'(\\._nav_[\\w-]+\\{)([^}]*)(\\})', css)
+    match = re.search(r'(\._nav_[\w-]+\{)([^}]*)(\})', css)
     if not match:
         continue
     selector, rules, closing = match.groups()
