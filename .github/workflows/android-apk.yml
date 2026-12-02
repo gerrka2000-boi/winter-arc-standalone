@@ -5,7 +5,7 @@ on:
   push:
     paths:
       - '.github/workflows/android-apk.yml'
-      - 'scripts/**'
+      - 'scripts/**'\n      - 'assets/**'
       - 'mobile-builds-*.zip'
 
 permissions:
