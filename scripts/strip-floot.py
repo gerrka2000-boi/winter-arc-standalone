@@ -79,7 +79,7 @@ for p in (root / "public").rglob("_index-*.js"):
     if s.count(oldnav)!=1: raise SystemExit("calendar nav anchor mismatch "+str(p))
     s=s.replace(oldnav,newnav)
     oldmain = "return(0,a.jsx)("+tick+"main"+tick+",{className:i.app,style:h?{backgroundImage:"+tick+"linear-gradient(rgba(247,247,244,.42), rgba(247,247,244,.52)), url("+"$"+"{h})"+tick+"}:void 0,children:"
-    newmain = "return(0,a.jsx)("+tick+"main"+tick+",{className:i.app,style:{...(h?{backgroundImage:"+tick+"linear-gradient(rgba(247,247,244,.42), rgba(247,247,244,.52)), url("+"$"+"{h})"+tick+"}:{}),touchAction:'pan-y'},onTouchStart:e=>{Q.current=e.target.closest('input,textarea,button,select')?null:e.changedTouches[0].clientX},onTouchEnd:e=>{if(Q.current===null)return;let d=e.changedTouches[0].clientX-Q.current;Q.current=null;if(Math.abs(d)>75){let a=['today','plan','training','history','calendar','settings'],i=a.indexOf(e);t(a[Math.max(0,Math.min(5,i+(d<0?1:-1)))])}},children:"
+    newmain = "return(0,a.jsx)("+tick+"main"+tick+",{className:i.app,style:{...(h?{backgroundImage:"+tick+"linear-gradient(rgba(247,247,244,.42), rgba(247,247,244,.52)), url("+"$"+"{h})"+tick+"}:{}),touchAction:'pan-y'},onTouchStart:e=>{Q.current=e.target.closest('input,textarea,button,select')?null:e.changedTouches[0].clientX},onTouchEnd:event=>{if(Q.current===null)return;let d=event.changedTouches[0].clientX-Q.current;Q.current=null;if(Math.abs(d)>75){let a=['today','plan','training','history','calendar','settings'],i=a.indexOf(e);t(a[Math.max(0,Math.min(5,i+(d<0?1:-1)))])}},children:"
     if s.count(oldmain)!=1: raise SystemExit("swipe anchor mismatch "+str(p))
     s=s.replace(oldmain,newmain)
     anchorview="e==="+tick+"history"+tick+"&&(0,a.jsxs)("+tick+"section"+tick+","
