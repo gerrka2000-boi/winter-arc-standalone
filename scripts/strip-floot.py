@@ -3,10 +3,13 @@ from pathlib import Path
 import re, json, shutil, sys
 
 root = Path("extracted/android/app/src/main/assets")
-bundle = root / "public/_assets/app-CVQaN7kl.js"
-if not bundle.exists():
+bundles = [root / "public/_assets/app-CVQaN7kl.js", root / "public/client/_assets/app-CVQaN7kl.js"]
+if not bundles[0].exists():
     raise SystemExit("ERROR: expected Winter Arc app bundle not found")
-s = bundle.read_text()
+for bundle in bundles:
+    if not bundle.exists():
+        continue
+    s = bundle.read_text()
 tick = chr(96)
 start = s.find(",l=" + tick + "https://floot.com" + tick)
 end = s.find("function de(e)", start)
@@ -17,7 +20,7 @@ native_guard = "window.location.protocol===" + tick + "capacitor:" + tick + "||w
 if s.count(native_guard) != 1:
     raise SystemExit(f"ERROR: expected one native Floot bridge guard, found {s.count(native_guard)}")
 s = s.replace(native_guard, "false", 1)
-bundle.write_text(s)
+    bundle.write_text(s)
 # Keep the generic Capacitor native bridge; remove Floot-only server/push assets.
 server = root / "public/server"
 if server.exists():
