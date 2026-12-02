@@ -24,6 +24,8 @@ forbidden = (
     "__FLOOT_CSS_ORDER__",
     "__floot_chunk_reload_at",
     "[floot]",
+    "__floot",
+    "data-floot",
 )
 hits = []
 with ZipFile(apk) as z:
