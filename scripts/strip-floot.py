@@ -30,6 +30,20 @@ for bundle in bundles:
     # The preceding if-condition includes the Capacitor/localhost guard.
     # Keep the class setup, force that condition false, and excise the entire Floot bridge body.
     s = s[:guard_start] + "false){}" + s[bridge_end:]
+
+    # Remove Floot's navigation guard (not needed by this local-only app).
+    nav_start = s.find("(function(){var e=window,t=e.history;")
+    nav_end = s.find(",(function(){if(typeof document>`u`", nav_start)
+    if nav_start < 0 or nav_end < 0:
+        raise SystemExit(f"ERROR: Floot navigation guard anchors missing in {bundle}")
+    s = s[:nav_start] + s[nav_end + 1:]
+
+    # Remove Floot's stylesheet-order and chunk-reload runtime.
+    css_start = s.find(",(function(){let e=window.__FLOOT_CSS_ORDER__")
+    css_end = s.find("var pd=document.getElementById(`root`)", css_start)
+    if css_start < 0 or css_end < 0:
+        raise SystemExit(f"ERROR: Floot CSS runtime anchors missing in {bundle}")
+    s = s[:css_start] + ";" + s[css_end:]
     bundle.write_text(s)
     print("PATCHED BUNDLE:", bundle)
 
@@ -126,6 +140,7 @@ needles = (
     "floot.com", "wint.floot.app", "native-exchange", "native-renew",
     "app-access-native", "This app is private", "FlootLinkRouterActivity",
     "__flootNativeAuth", "flootAnalytics", "OneSignal", "floot-push-sw",
+    "__FLOOT_CSS_ORDER__", "__floot_chunk_reload_at",
 )
 hits = []
 for base in (root / "public", android / "app/src/main"):
