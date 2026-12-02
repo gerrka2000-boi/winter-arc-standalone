@@ -82,6 +82,11 @@ jobs:
           test -n "$AAPT"
           "$AAPT" dump badging "$APK" | tee /tmp/winter-arc-badging.txt
           grep -q "package: name='com.gerrka.winterarc'" /tmp/winter-arc-badging.txt
+          "$AAPT" dump permissions "$APK" | tee /tmp/winter-arc-permissions.txt
+          if grep -E "android.permission.(INTERNET|ACCESS_NETWORK_STATE)" /tmp/winter-arc-permissions.txt; then
+            echo "ERROR: network permission remains in offline APK"
+            exit 1
+          fi
           python3 scripts/audit-apk.py "$APK"
 
       - uses: actions/upload-artifact@v4
