@@ -23,7 +23,7 @@ jobs:
           ARCHIVE="$(find . -maxdepth 1 -name 'mobile-builds-*.zip' -print -quit)"
           test -n "$ARCHIVE"
           unzip -q "$ARCHIVE" -d extracted
-          python3 ../scripts/strip-floot.py
+          python3 scripts/strip-floot.py
           echo '--- package scripts and dependencies ---'
           node -e "const p=require('./extracted/package.json'); console.log(JSON.stringify({scripts:p.scripts,dependencies:Object.keys(p.dependencies||{})},null,2))"
           echo '--- packaged web assets ---'
