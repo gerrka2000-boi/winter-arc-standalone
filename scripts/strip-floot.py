@@ -135,9 +135,9 @@ if main_activity.exists():
     shutil.move(str(main_activity), str(new_pkg / "MainActivity.java"))
 clean_main = new_pkg / "MainActivity.java"
 clean_main.write_text(
-    "package com.gerrka.winterarc;\\n\\n"
-    "import com.getcapacitor.BridgeActivity;\\n\\n"
-    "public class MainActivity extends BridgeActivity {}\\n"
+    "package com.gerrka.winterarc;\n\n"
+    "import com.getcapacitor.BridgeActivity;\n\n"
+    "public class MainActivity extends BridgeActivity {}\n"
 )
 print("REPLACED Floot-specific MainActivity with plain Capacitor BridgeActivity")
 if old_pkg.exists():
