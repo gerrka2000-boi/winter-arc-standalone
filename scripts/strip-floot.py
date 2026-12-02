@@ -60,6 +60,10 @@ for rel in ("public/floot-push-sw.js", "public/OneSignalSDKWorker.js"):
     p = root / rel
     if p.exists():
         p.unlink()
+client_vite = root / "public/client/.vite"
+if client_vite.exists():
+    shutil.rmtree(client_vite)
+    print("REMOVED obsolete client Vite SSR metadata")
 
 # Strip Floot badge, remote favicon and analytics stubs from all shipped HTML variants.
 for p in (root / "public/index.html", root / "public/client/index.html", root / "public/index_rendered.html"):
@@ -179,5 +183,6 @@ if hits:
     print("REMAINING MARKERS:")
     for hit in hits:
         print("  ", *hit)
+    raise SystemExit("ERROR: Floot markers remain in packaged source tree")
 else:
     print("REMAINING MARKERS: none")
