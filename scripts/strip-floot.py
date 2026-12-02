@@ -65,7 +65,7 @@ for base in (root / "public",):
             print("IMPROVED BACKGROUND VISIBILITY:", p)
 
 
-# Offline calendar and swipe navigation.
+# Offline calendar and swipe navigation. CI reuses a repository-scoped signing key.
 tick = chr(96)
 for p in (root / "public").rglob("_index-*.js"):
     s = p.read_text(errors="ignore")
