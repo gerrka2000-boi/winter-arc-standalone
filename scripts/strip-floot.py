@@ -11,6 +11,14 @@ bundles = [
 if not bundles[0].exists():
     raise SystemExit("ERROR: expected Winter Arc app bundle not found")
 
+# TEMPORARY SOURCE INSPECTION: reveal local state and settings integration points in CI logs.
+_probe = bundles[0].read_text()
+for _term in ("localStorage", "JSON.parse", "JSON.stringify", ".setItem(", ".getItem(", "Настройки", "backgroundImage", "completed:", "notes:"):
+    _matches = list(re.finditer(re.escape(_term), _probe))
+    print("SOURCE PROBE", _term, "matches", len(_matches))
+    for _m in _matches[:3]:
+        print("SOURCE CONTEXT", _term, repr(_probe[max(0, _m.start()-420):min(len(_probe), _m.end()+650)]))
+
 for bundle in bundles:
     if not bundle.exists():
         continue
