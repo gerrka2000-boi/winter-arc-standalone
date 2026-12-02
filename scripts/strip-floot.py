@@ -111,18 +111,14 @@ n.notes[V]&&(0,a.jsx)('p',{style:{whiteSpace:'pre-wrap'},children:n.notes[V]})
     print("CALENDAR AND SWIPE INSTALLED:",p)
 
 
-# TEMPORARY INSPECTION: expose narrowly scoped app-state anchors in Actions logs.
+
+# TEMPORARY INSPECTION: expose state and view anchors in Actions logs.
 for p in (root / "public").rglob("_index-*.js"):
     src=p.read_text(errors="ignore")
     print("DIAGNOSTIC SOURCE", p, "LENGTH", len(src))
-    for marker in ["completed","notes","Занятия","Тренировка","Сегодня","История","useState","setInterval","localStorage","habits","duration","timer"]:
-        positions=[]; pos=0
-        while len(positions)<4:
-            pos=src.find(marker,pos)
-            if pos<0: break
-            positions.append(pos); pos+=len(marker)
-        for pos in positions:
-            print("ANCHOR", marker, pos, src[max(0,pos-260):pos+520])
+    for marker, width in [("e===`today`",5200),("e===`training`",4200),("localStorage.setItem",900),("n.completed",1400),("onChange",900),("function p()",1000),("function m()",1400)]:
+        pos=src.find(marker)
+        if pos>=0: print("ANCHOR",marker,pos,src[max(0,pos-250):pos+width])
 
 # Keep the generic Capacitor native bridge; remove Floot-only server/push assets.
 server = root / "public/server"
