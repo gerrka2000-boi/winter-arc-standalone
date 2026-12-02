@@ -93,29 +93,7 @@ for p in (root / "public/index.html", root / "public/client/index.html", root / 
 old = "app.floot.u27095146a1ce4ff689a0abf0e3dba707"
 new = "com.gerrka.winterarc"
 android = Path("extracted/android")
-# Install the approved Winter Arc artwork as both legacy and adaptive launcher icons.
-icon_source = android / "app/src/main/res/drawable-nodpi/winter_arc_icon.png"
-if not icon_source.exists() or icon_source.stat().st_size < 100_000:
-    raise SystemExit("ERROR: downloaded Winter Arc launcher artwork is missing or incomplete")
-res_root = android / "app/src/main/res"
-icon_dirs = [p for p in res_root.glob("mipmap-*") if p.is_dir() and p.name != "mipmap-anydpi-v26"]
-if not icon_dirs:
-    raise SystemExit("ERROR: Android mipmap resource folders not found")
-for icon_dir in icon_dirs:
-    shutil.copyfile(icon_source, icon_dir / "ic_launcher.png")
-    shutil.copyfile(icon_source, icon_dir / "ic_launcher_round.png")
-adaptive = res_root / "mipmap-anydpi-v26"
-if adaptive.exists():
-    adaptive.mkdir(parents=True, exist_ok=True)
-    adaptive_xml = '''<?xml version="1.0" encoding="utf-8"?>
-<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@android:color/black"/>
-    <foreground android:drawable="@drawable/winter_arc_icon"/>
-</adaptive-icon>
-'''
-    (adaptive / "ic_launcher.xml").write_text(adaptive_xml)
-    (adaptive / "ic_launcher_round.xml").write_text(adaptive_xml)
-print("INSTALLED WINTER ARC LAUNCHER ICON in", len(icon_dirs), "density folders")
+# Launcher artwork is copied from the repository by the build workflow once assets/winter_arc_icon.jpg is present.
 changed = []
 for p in android.rglob("*"):
     if not p.is_file() or p.suffix.lower() not in {".gradle", ".kts", ".xml", ".json", ".java", ".kt", ".properties"}:
