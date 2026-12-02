@@ -147,7 +147,7 @@ needles = (
     "app-access-native", "This app is private", "FlootLinkRouterActivity",
     "__flootNativeAuth", "flootAnalytics", "OneSignal", "floot-push-sw",
     "__FLOOT_CSS_ORDER__", "__floot_chunk_reload_at", "[floot]",
-    "__floot", "data-floot",
+    "__floot", "data-floot", "floot",
     "__FLOOT_CSS_ORDER__", "__floot_chunk_reload_at",
 )
 hits = []
