@@ -5,7 +5,8 @@ on:
   push:
     paths:
       - '.github/workflows/android-apk.yml'
-      - 'scripts/**'\n      - 'assets/**'
+      - 'scripts/**'
+      - 'assets/**'
       - 'mobile-builds-*.zip'
 
 permissions:
@@ -23,6 +24,9 @@ jobs:
           ARCHIVE="$(find . -maxdepth 1 -name 'mobile-builds-*.zip' -print -quit)"
           test -n "$ARCHIVE"
           unzip -q "$ARCHIVE" -d extracted
+          mkdir -p extracted/android/app/src/main/res/drawable-nodpi
+          install -m 0644 assets/winter_arc_icon.jpg extracted/android/app/src/main/res/drawable-nodpi/winter_arc_icon.jpg
+          file extracted/android/app/src/main/res/drawable-nodpi/winter_arc_icon.jpg
           python3 scripts/strip-floot.py
           echo '--- Native MainActivity source ---'
           cat extracted/android/app/src/main/java/com/gerrka/winterarc/MainActivity.java
