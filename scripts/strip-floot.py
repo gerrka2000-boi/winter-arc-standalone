@@ -65,6 +65,25 @@ for base in (root / "public",):
             print("IMPROVED BACKGROUND VISIBILITY:", p)
 
 
+# Make every section visible at once on narrow phones; no hidden horizontal tabs.
+for p in (root / "public").rglob("*.css"):
+    css = p.read_text(errors="ignore")
+    match = re.search(r'(\\._nav_[\\w-]+\\{)([^}]*)(\\})', css)
+    if not match:
+        continue
+    selector, rules, closing = match.groups()
+    if "overflow-x:auto" not in rules and "display:flex" not in rules:
+        continue
+    rules = rules.replace("display:flex", "display:grid")
+    rules = rules.replace("overflow-x:auto", "overflow-x:visible")
+    rules = re.sub(r'gap:[^;]+;', 'gap:2px;', rules)
+    rules += "grid-template-columns:repeat(3,minmax(0,1fr));"
+    css = css[:match.start()] + selector + rules + closing + css[match.end():]
+    css += selector[:-1] + " button{padding:10px 3px 9px;text-align:center;font-size:12px;}"
+    p.write_text(css)
+    print("ALL SIX NAV TABS MADE VISIBLE:", p)
+
+
 # Offline calendar and swipe navigation. CI signing-key persistence verified.
 tick = chr(96)
 for p in (root / "public").rglob("_index-*.js"):
