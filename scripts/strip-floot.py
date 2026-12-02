@@ -70,6 +70,39 @@ for p in android.rglob("*"):
         changed.append(str(p))
 print("PACKAGE ID replacements:", changed)
 
+# Remove the Floot-only deep-link activity and its manifest registration.
+manifest = android / "app/src/main/AndroidManifest.xml"
+if manifest.exists():
+    xml = manifest.read_text()
+    xml, removed = re.subn(
+        r'<activity\\b[^>]*FlootLinkRouterActivity[^>]*(?:/>|>.*?</activity>)',
+        '',
+        xml,
+        flags=re.S,
+    )
+    if "FlootLinkRouterActivity" in xml:
+        raise SystemExit("ERROR: Floot link router remains in AndroidManifest.xml")
+    manifest.write_text(xml)
+    print("REMOVED Floot manifest activity:", removed)
+
+java_root = android / "app/src/main/java"
+old_pkg = java_root / "app/floot/u27095146a1ce4ff689a0abf0e3dba707"
+main_activity = old_pkg / "MainActivity.java"
+router_activity = old_pkg / "FlootLinkRouterActivity.java"
+if router_activity.exists():
+    router_activity.unlink()
+new_pkg = java_root / "com/gerrka/winterarc"
+new_pkg.mkdir(parents=True, exist_ok=True)
+if main_activity.exists():
+    shutil.move(str(main_activity), str(new_pkg / "MainActivity.java"))
+if old_pkg.exists():
+    for parent in (old_pkg, old_pkg.parent, old_pkg.parent.parent):
+        try:
+            parent.rmdir()
+        except OSError:
+            pass
+print("REMOVED FlootLinkRouterActivity.java; moved MainActivity to", new_pkg)
+
 # Report remaining integration markers for the audit.
 needles = (
     "floot.com", "wint.floot.app", "native-exchange", "native-renew",
