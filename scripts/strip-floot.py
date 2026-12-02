@@ -75,7 +75,7 @@ manifest = android / "app/src/main/AndroidManifest.xml"
 if manifest.exists():
     xml = manifest.read_text()
     xml, removed = re.subn(
-        r'<activity\\b[^>]*FlootLinkRouterActivity[^>]*(?:/>|>.*?</activity>)',
+        r'<activity[^>]*FlootLinkRouterActivity[^>]*(?:/>|>.*?</activity>)',
         '',
         xml,
         flags=re.S,
