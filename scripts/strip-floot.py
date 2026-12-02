@@ -23,7 +23,13 @@ for bundle in bundles:
     native_guard = "window.location.protocol===" + tick + "capacitor:" + tick + "||window.location.hostname===" + tick + "localhost" + tick
     if s.count(native_guard) != 1:
         raise SystemExit(f"ERROR: expected one native Floot bridge guard in {bundle}, found {s.count(native_guard)}")
-    s = s.replace(native_guard, "false", 1)
+    guard_start = s.find(native_guard)
+    bridge_end = s.find("window.requestIdleCallback||", guard_start)
+    if bridge_end < 0:
+        raise SystemExit(f"ERROR: native Floot bridge end anchor missing in {bundle}")
+    # The preceding if-condition includes the Capacitor/localhost guard.
+    # Keep the class setup, force that condition false, and excise the entire Floot bridge body.
+    s = s[:guard_start] + "false){}" + s[bridge_end:]
     bundle.write_text(s)
     print("PATCHED BUNDLE:", bundle)
 
