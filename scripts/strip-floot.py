@@ -193,7 +193,8 @@ for diagnostic_file in (root / "public").rglob("_index-*.js"):
     component_start = diagnostic_text.find("function m(){")
     if component_start >= 0:
         print("APP COMPONENT SOURCE", diagnostic_file, diagnostic_text[component_start:component_start+18000])
-\n# Report remaining integration markers for the audit.
+
+# Report remaining integration markers for the audit.
 needles = (
     "floot.com", "wint.floot.app", "native-exchange", "native-renew",
     "app-access-native", "This app is private", "FlootLinkRouterActivity",
