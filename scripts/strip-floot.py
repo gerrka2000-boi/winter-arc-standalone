@@ -168,14 +168,13 @@ if old_pkg.exists():
             pass
 print("REMOVED FlootLinkRouterActivity.java; moved MainActivity to", new_pkg)
 
-# Temporary diagnostic: inspect the existing local history model before adding calendar UI.
-diagnostic_bundle = root / "public/_assets/app-CVQaN7kl.js"
-if diagnostic_bundle.exists():
-    diagnostic_text = diagnostic_bundle.read_text(errors="ignore")
-    for diagnostic_marker in ("winter-arc-local-v1", "winter-arc-background", "localStorage.setItem", "completed", "workouts", "habits"):
+# Temporary diagnostic: inspect the actual persisted state and view entry points.
+for diagnostic_file in (root / "public").rglob("*.js"):
+    diagnostic_text = diagnostic_file.read_text(errors="ignore")
+    for diagnostic_marker in ("winter-arc-local-v1", "localStorage", "completed", "workouts", "habits", "createRoot"):
         diagnostic_index = diagnostic_text.find(diagnostic_marker)
         if diagnostic_index >= 0:
-            print("APP MODEL DIAGNOSTIC", diagnostic_marker, diagnostic_text[max(0, diagnostic_index-900):diagnostic_index+1800])
+            print("APP MODEL DIAGNOSTIC", diagnostic_file, diagnostic_marker, diagnostic_text[max(0, diagnostic_index-700):diagnostic_index+1300])
 
 # Report remaining integration markers for the audit.
 needles = (
