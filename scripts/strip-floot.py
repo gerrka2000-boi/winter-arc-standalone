@@ -44,6 +44,11 @@ for bundle in bundles:
     if css_start < 0 or css_end < 0:
         raise SystemExit(f"ERROR: Floot CSS runtime anchors missing in {bundle}")
     s = s[:css_start] + ";" + s[css_end:]
+
+    # Preserve the harmless route/head helpers without retaining Floot-owned names.
+    s = s.replace("window.__flootHeadPageMounted", "window.__winterArcHeadPageMounted")
+    s = s.replace("window.__flootPreloadRoute", "window.__winterArcPreloadRoute")
+    s = s.replace("data-floot-head", "data-winter-arc-head")
     bundle.write_text(s)
     print("PATCHED BUNDLE:", bundle)
 
@@ -141,6 +146,7 @@ needles = (
     "app-access-native", "This app is private", "FlootLinkRouterActivity",
     "__flootNativeAuth", "flootAnalytics", "OneSignal", "floot-push-sw",
     "__FLOOT_CSS_ORDER__", "__floot_chunk_reload_at", "[floot]",
+    "__floot", "data-floot",
     "__FLOOT_CSS_ORDER__", "__floot_chunk_reload_at",
 )
 hits = []
