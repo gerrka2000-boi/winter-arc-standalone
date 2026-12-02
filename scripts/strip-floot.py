@@ -43,7 +43,7 @@ for p in (root / "public/index.html", root / "public/client/index.html", root / 
     h = p.read_text()
     h = re.sub(r'<a[^>]*id="__Floot-madewithFloot"[^>]*>.*?</a>', '', h, flags=re.I|re.S)
     h = re.sub(r'<link[^>]*rel="icon"[^>]*>', '', h, flags=re.I)
-    h = re.sub(r'window.flootAnalytics *= *\\{.*?\\}, *window.Tinybird *= *\\{.*?\\};?', '', h)
+    h = re.sub(r'window.flootAnalytics *= *\{.*?\}, *window.Tinybird *= *\{.*?\};?', '', h)
     p.write_text(h)
     print("CLEANED HTML:", p)
 
