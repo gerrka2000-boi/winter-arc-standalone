@@ -21,6 +21,9 @@ forbidden = (
     "OneSignalSDKWorker.js",
     "window.flootAnalytics",
     "__Floot-madewithFloot",
+    "__FLOOT_CSS_ORDER__",
+    "__floot_chunk_reload_at",
+    "[floot]",
 )
 hits = []
 with ZipFile(apk) as z:
