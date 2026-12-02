@@ -52,6 +52,18 @@ for bundle in bundles:
     bundle.write_text(s)
     print("PATCHED BUNDLE:", bundle)
 
+# Make a user-selected background visibly present instead of washing it out.
+# The original 91-94% white overlay made photos almost invisible on mobile.
+for base in (root / "public",):
+    for p in base.rglob("*.js"):
+        s = p.read_text(errors="ignore")
+        old_gradient = "linear-gradient(rgba(247,247,244,.91), rgba(247,247,244,.94))"
+        new_gradient = "linear-gradient(rgba(247,247,244,.42), rgba(247,247,244,.52))"
+        if old_gradient in s:
+            s = s.replace(old_gradient, new_gradient)
+            p.write_text(s)
+            print("IMPROVED BACKGROUND VISIBILITY:", p)
+
 # Keep the generic Capacitor native bridge; remove Floot-only server/push assets.
 server = root / "public/server"
 if server.exists():
