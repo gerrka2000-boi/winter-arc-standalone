@@ -71,7 +71,7 @@ for p in (root / "public").rglob("_index-*.js"):
     s = p.read_text(errors="ignore")
     if "ТВОЙ ПУТЬ · ДЕНЬ ЗА ДНЁМ" in s: continue
     old = ",[T,E]=(0,r.useState)(" + tick*2 + "),D=(0,r.useRef)(null)"
-    new = ",[T,E]=(0,r.useState)(" + tick*2 + "),[B,H]=(0,r.useState)(()=>new Date(new Date().getFullYear(),new Date().getMonth(),1)),[V,J]=(0,r.useState)(()=>{let d=new Date;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}),Q=(0,r.useRef)(null),D=(0,r.useRef)(null)"
+    new = ",[T,E]=(0,r.useState)(" + tick*2 + "),[B,H]=(0,r.useState)(()=>new Date(new Date().getFullYear(),new Date().getMonth(),1)),[V,J]=(0,r.useState)(()=>{let d=new Date;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}),[timerSeconds,setTimerSeconds]=(0,r.useState)(0),[timerRunning,setTimerRunning]=(0,r.useState)(false),Q=(0,r.useRef)(null),D=(0,r.useRef)(null)"
     if s.count(old)!=1: raise SystemExit("calendar state anchor mismatch "+str(p))
     s=s.replace(old,new)
     oldnav = "[[" + tick+"today"+tick+","+tick+"Сегодня"+tick+"],["+tick+"plan"+tick+","+tick+"План"+tick+"],["+tick+"training"+tick+","+tick+"Занятия"+tick+"],["+tick+"history"+tick+","+tick+"История"+tick+"],["+tick+"settings"+tick+","+tick+"Настройки"+tick+"]]"
@@ -82,6 +82,19 @@ for p in (root / "public").rglob("_index-*.js"):
     newmain = "return(0,a.jsx)("+tick+"main"+tick+",{className:i.app,style:{...(h?{backgroundImage:"+tick+"linear-gradient(rgba(247,247,244,.42), rgba(247,247,244,.52)), url("+"$"+"{h})"+tick+"}:{}),touchAction:'pan-y'},onTouchStart:e=>{Q.current=e.target.closest('input,textarea,button,select')?null:e.changedTouches[0].clientX},onTouchEnd:event=>{if(Q.current===null)return;let d=event.changedTouches[0].clientX-Q.current;Q.current=null;if(Math.abs(d)>75){let a=['today','plan','training','history','calendar','settings'],i=a.indexOf(e);t(a[Math.max(0,Math.min(5,i+(d<0?1:-1)))])}},children:"
     if s.count(oldmain)!=1: raise SystemExit("swipe anchor mismatch "+str(p))
     s=s.replace(oldmain,newmain)
+    if s.count('k=s(),A=n.completed[k]||[]')!=1: raise SystemExit("selected date anchor mismatch "+str(p))
+    s=s.replace('k=s(),A=n.completed[k]||[]','k=V,A=n.completed[k]||[]')
+    timer_effect='},[C]);let M='
+    if s.count(timer_effect)!=1: raise SystemExit("timer effect anchor mismatch "+str(p))
+    s=s.replace(timer_effect,"},[C]);(0,r.useEffect)(()=>{if(!timerRunning)return;let id=window.setInterval(()=>setTimerSeconds(v=>v+1),1000);return()=>window.clearInterval(id)},[timerRunning]);let M=")
+    old_today="(0,a.jsx)("+tick+"div"+tick+",{className:i.date,children:new Intl.DateTimeFormat("+tick+"ru-RU"+tick+",{day:"+tick+"numeric"+tick+",month:"+tick+"short"+tick+"}).format(new Date)})"
+    new_today="(0,a.jsxs)("+tick+"div"+tick+",{style:{display:'flex',alignItems:'center',gap:5},children:[(0,a.jsx)("+tick+"button"+tick+",{className:i.outlineButton,onClick:()=>{let d=new Date(V+'T12:00:00');d.setDate(d.getDate()-1);J(Y(d))},children:'‹'}),(0,a.jsx)("+tick+"input"+tick+",{type:'date',value:V,onChange:e=>J(e.target.value),style:{maxWidth:132,minWidth:0,padding:'6px 4px',border:'1px solid #ddd',borderRadius:8,background:'transparent',fontSize:12}}),(0,a.jsx)("+tick+"button"+tick+",{className:i.outlineButton,onClick:()=>{let d=new Date(V+'T12:00:00');d.setDate(d.getDate()+1);J(Y(d))},children:'›'})]})"
+    if s.count(old_today)!=1: raise SystemExit("today date header anchor mismatch "+str(p))
+    s=s.replace(old_today,new_today)
+    old_timer="(0,a.jsx)("+tick+"p"+tick+",{className:i.lead,children:"+tick+"Начальный объём намеренно небольшой. Между силовыми днями — восстановление, прогулка или мягкая подвижность."+tick+"}),n.workouts.map"
+    new_timer="(0,a.jsx)("+tick+"p"+tick+",{className:i.lead,children:"+tick+"Начальный объём намеренно небольшой. Между силовыми днями — восстановление, прогулка или мягкая подвижность."+tick+"}),(0,a.jsxs)("+tick+"div"+tick+",{className:i.noteCard,children:[(0,a.jsx)("+tick+"strong"+tick+",{children:"+tick+"Таймер занятия"+tick+"}),(0,a.jsx)("+tick+"div"+tick+",{style:{fontSize:32,fontVariantNumeric:'tabular-nums',fontWeight:650,letterSpacing:1,margin:'8px 0'},children:String(Math.floor(timerSeconds/3600)).padStart(2,'0')+':'+String(Math.floor(timerSeconds/60)%60).padStart(2,'0')+':'+String(timerSeconds%60).padStart(2,'0')}),(0,a.jsxs)("+tick+"div"+tick+",{style:{display:'flex',gap:8},children:[(0,a.jsx)("+tick+"button"+tick+",{className:i.primaryButton,onClick:()=>setTimerRunning(v=>!v),children:timerRunning?"+tick+"Пауза"+tick+":"+tick+"Старт"+tick+"}),(0,a.jsx)("+tick+"button"+tick+",{className:i.outlineButton,onClick:()=>{setTimerRunning(false);setTimerSeconds(0)},children:"+tick+"Сброс"+tick+"})]})]}),n.workouts.map"
+    if s.count(old_timer)!=1: raise SystemExit("training timer anchor mismatch "+str(p))
+    s=s.replace(old_timer,new_timer)
     anchorview="e==="+tick+"history"+tick+"&&(0,a.jsxs)("+tick+"section"+tick+","
     view="""
 e==='calendar'&&(0,a.jsxs)('section',{className:i.section,children:[
@@ -111,14 +124,6 @@ n.notes[V]&&(0,a.jsx)('p',{style:{whiteSpace:'pre-wrap'},children:n.notes[V]})
     print("CALENDAR AND SWIPE INSTALLED:",p)
 
 
-
-# TEMPORARY INSPECTION: expose state and view anchors in Actions logs.
-for p in (root / "public").rglob("_index-*.js"):
-    src=p.read_text(errors="ignore")
-    print("DIAGNOSTIC SOURCE", p, "LENGTH", len(src))
-    for marker, width in [("e===`today`",5200),("e===`training`",4200),("localStorage.setItem",900),("n.completed",1400),("onChange",900),("function p()",1000),("function m()",1400)]:
-        pos=src.find(marker)
-        if pos>=0: print("ANCHOR",marker,pos,src[max(0,pos-250):pos+width])
 
 # Keep the generic Capacitor native bridge; remove Floot-only server/push assets.
 server = root / "public/server"
