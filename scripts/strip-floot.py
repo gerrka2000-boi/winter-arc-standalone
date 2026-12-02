@@ -69,7 +69,7 @@ for base in (root / "public",):
 tick = chr(96)
 for p in (root / "public").rglob("_index-*.js"):
     s = p.read_text(errors="ignore")
-    if "calendar" in s and "activeDays" in s: continue
+    if "ТВОЙ ПУТЬ · ДЕНЬ ЗА ДНЁМ" in s: continue
     old = ",[T,E]=(0,r.useState)(" + tick*2 + "),D=(0,r.useRef)(null)"
     new = ",[T,E]=(0,r.useState)(" + tick*2 + "),[B,H]=(0,r.useState)(()=>new Date(new Date().getFullYear(),new Date().getMonth(),1)),[V,J]=(0,r.useState)(()=>{let d=new Date;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}),Q=(0,r.useRef)(null),D=(0,r.useRef)(null)"
     if s.count(old)!=1: raise SystemExit("calendar state anchor mismatch "+str(p))
@@ -232,13 +232,6 @@ if old_pkg.exists():
         except OSError:
             pass
 print("REMOVED FlootLinkRouterActivity.java; moved MainActivity to", new_pkg)
-
-# Temporary diagnostic: expose the app component source for calendar integration analysis.
-for diagnostic_file in (root / "public").rglob("_index-*.js"):
-    diagnostic_text = diagnostic_file.read_text(errors="ignore")
-    component_start = diagnostic_text.find("function m(){")
-    if component_start >= 0:
-        print("APP COMPONENT SOURCE", diagnostic_file, diagnostic_text[component_start:component_start+18000])
 
 # Report remaining integration markers for the audit.
 needles = (
