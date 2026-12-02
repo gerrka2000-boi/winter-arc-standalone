@@ -11,17 +11,14 @@ bundles = [
 if not bundles[0].exists():
     raise SystemExit("ERROR: expected Winter Arc app bundle not found")
 
-# TEMPORARY SOURCE INSPECTION: locate the app's local data store and settings component.
-for _file in (root / "public").rglob("*.js"):
+# TEMPORARY SOURCE INSPECTION: inspect app data and settings handlers.
+for _file in (root / "public").rglob("_index-*.js"):
     _src = _file.read_text(errors="ignore")
-    _found = [(term, list(re.finditer(re.escape(term), _src))) for term in ("localStorage", "JSON.stringify", "Настройки", "completed", "notes", "habits")]
-    if any(matches for _, matches in _found):
-        print("APP SOURCE FILE", _file)
-        for _term, _matches in _found:
-            if _matches:
-                print("APP SOURCE PROBE", _term, "matches", len(_matches))
-                for _m in _matches[:2]:
-                    print("APP SOURCE CONTEXT", _term, repr(_src[max(0, _m.start()-900):min(len(_src), _m.end()+1500)]))
+    print("APP INSPECT FILE", _file)
+    for _anchor in ("function p(){", "R=e=>", "e===`settings`", "const o=", "var o=", "winter-arc-background"):
+        _pos = _src.find(_anchor)
+        if _pos >= 0:
+            print("APP INSPECT ANCHOR", _anchor, repr(_src[max(0, _pos-1800):min(len(_src), _pos+6500)]))
 
 for bundle in bundles:
     if not bundle.exists():
