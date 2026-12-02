@@ -36,6 +36,12 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Validate stripped JavaScript syntax
+        run: |
+          set -euxo pipefail
+          node --check extracted/android/app/src/main/assets/public/_assets/app-CVQaN7kl.js
+          node --check extracted/android/app/src/main/assets/public/client/_assets/app-CVQaN7kl.js
+
       - name: Install JavaScript dependencies
         run: |
           set -euxo pipefail
