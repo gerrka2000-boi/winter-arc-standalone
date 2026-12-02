@@ -23,8 +23,10 @@ jobs:
           ARCHIVE="$(find . -maxdepth 1 -name 'mobile-builds-*.zip' -print -quit)"
           test -n "$ARCHIVE"
           unzip -q "$ARCHIVE" -d extracted
-          echo '--- project files ---'
-          find extracted -maxdepth 5 -type f | sort | head -250
+          echo '--- package.json ---'
+          cat extracted/package.json
+          echo '--- pnpm lock header ---'
+          head -80 extracted/pnpm-lock.yaml
           echo '--- Android project roots ---'
           find extracted -name gradlew -o -name settings.gradle -o -name settings.gradle.kts
 
@@ -39,7 +41,9 @@ jobs:
           set -euxo pipefail
           cd extracted
           corepack enable
-          pnpm install --frozen-lockfile
+          corepack prepare pnpm@9.15.9 --activate
+          pnpm --version
+          pnpm install --no-frozen-lockfile
           pnpm exec cap sync android
 
       - name: Set up Java
