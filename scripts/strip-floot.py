@@ -64,6 +64,52 @@ for base in (root / "public",):
             p.write_text(s)
             print("IMPROVED BACKGROUND VISIBILITY:", p)
 
+
+# Offline calendar and swipe navigation.
+tick = chr(96)
+for p in (root / "public").rglob("_index-*.js"):
+    s = p.read_text(errors="ignore")
+    if "calendar" in s and "activeDays" in s: continue
+    old = ",[T,E]=(0,r.useState)(" + tick*2 + "),D=(0,r.useRef)(null)"
+    new = ",[T,E]=(0,r.useState)(" + tick*2 + "),[B,H]=(0,r.useState)(()=>new Date(new Date().getFullYear(),new Date().getMonth(),1)),[V,J]=(0,r.useState)(()=>{let d=new Date;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}),Q=(0,r.useRef)(null),D=(0,r.useRef)(null)"
+    if s.count(old)!=1: raise SystemExit("calendar state anchor mismatch "+str(p))
+    s=s.replace(old,new)
+    oldnav = "[[" + tick+"today"+tick+","+tick+"Сегодня"+tick+"],["+tick+"plan"+tick+","+tick+"План"+tick+"],["+tick+"training"+tick+","+tick+"Занятия"+tick+"],["+tick+"history"+tick+","+tick+"История"+tick+"],["+tick+"settings"+tick+","+tick+"Настройки"+tick+"]]"
+    newnav = oldnav.replace(",["+tick+"settings"+tick+","+tick+"Настройки"+tick+"]]", ",["+tick+"calendar"+tick+","+tick+"Календарь"+tick+"],["+tick+"settings"+tick+","+tick+"Настройки"+tick+"]]")
+    if s.count(oldnav)!=1: raise SystemExit("calendar nav anchor mismatch "+str(p))
+    s=s.replace(oldnav,newnav)
+    oldmain = "return(0,a.jsx)("+tick+"main"+tick+",{className:i.app,style:h?{backgroundImage:"+tick+"linear-gradient(rgba(247,247,244,.42), rgba(247,247,244,.52)), url("+"$"+"{h})"+tick+"}:void 0,children:"
+    newmain = "return(0,a.jsx)("+tick+"main"+tick+",{className:i.app,style:{...(h?{backgroundImage:"+tick+"linear-gradient(rgba(247,247,244,.42), rgba(247,247,244,.52)), url("+"$"+"{h})"+tick+"}:{}),touchAction:'pan-y'},onTouchStart:e=>{Q.current=e.target.closest('input,textarea,button,select')?null:e.changedTouches[0].clientX},onTouchEnd:e=>{if(Q.current===null)return;let d=e.changedTouches[0].clientX-Q.current;Q.current=null;if(Math.abs(d)>75){let a=['today','plan','training','history','calendar','settings'],i=a.indexOf(e);t(a[Math.max(0,Math.min(5,i+(d<0?1:-1)))])}},children:"
+    if s.count(oldmain)!=1: raise SystemExit("swipe anchor mismatch "+str(p))
+    s=s.replace(oldmain,newmain)
+    anchorview="e==="+tick+"history"+tick+"&&(0,a.jsxs)("+tick+"section"+tick+","
+    view="""
+e==='calendar'&&(0,a.jsxs)('section',{className:i.section,children:[
+(0,a.jsx)('div',{className:i.eyebrow,children:'ТВОЙ ПУТЬ · ДЕНЬ ЗА ДНЁМ'}),(0,a.jsx)('h2',{children:'Календарь'}),
+(0,a.jsxs)('div',{className:i.noteCard,children:[
+(0,a.jsxs)('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center'},children:[
+(0,a.jsx)('button',{className:i.outlineButton,onClick:()=>H(new Date(B.getFullYear(),B.getMonth()-1,1)),children:'‹'}),
+(0,a.jsx)('strong',{children:new Intl.DateTimeFormat('ru-RU',{month:'long',year:'numeric'}).format(B)}),
+(0,a.jsx)('button',{className:i.outlineButton,onClick:()=>H(new Date(B.getFullYear(),B.getMonth()+1,1)),children:'›'})]}),
+(0,a.jsx)('div',{style:{display:'grid',gridTemplateColumns:'repeat(7,1fr)',gap:4},children:['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d=>(0,a.jsx)('span',{style:{textAlign:'center',fontSize:11},children:d},d))}),
+(0,a.jsx)('div',{style:{display:'grid',gridTemplateColumns:'repeat(7,1fr)',gap:4},children:X.map(d=>(0,a.jsxs)('button',{onClick:()=>{J(d.key);if(!d.inMonth)H(new Date(d.date.getFullYear(),d.date.getMonth(),1))},style:{padding:5,minHeight:40,borderRadius:8,border:d.key===V?'2px solid #51446f':'1px solid #ddd',background:d.key===V?'#e9e3f2':d.count?'#dcebdd':'#fff',color:d.inMonth?'#28252c':'#999',display:'flex',flexDirection:'column',alignItems:'center'},children:[d.date.getDate(),(0,a.jsx)('span',{style:{width:5,height:5,borderRadius:9,background:d.count?'#527b58':d.note?'#8b70ad':'transparent'}})]},d.key))}),
+(0,a.jsx)('button',{className:i.textButton,onClick:()=>{let d=new Date;H(new Date(d.getFullYear(),d.getMonth(),1));J(Y(d))},children:'Сегодня'})
+]}),
+(0,a.jsxs)('div',{className:i.noteCard,children:[
+(0,a.jsx)('strong',{children:new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric'}).format(new Date(V+'T12:00:00'))}),
+(n.completed[V]||[]).length?(0,a.jsx)('div',{className:i.historyList,children:n.habits.filter(h=>(n.completed[V]||[]).includes(h.id)).map(h=>(0,a.jsxs)('div',{children:[(0,a.jsx)('span',{children:h.title}),(0,a.jsx)('strong',{children:'✓'})]},h.id))}):(0,a.jsx)('p',{className:i.lead,children:'В этот день пока нет выполненных пунктов.'}),
+n.notes[V]&&(0,a.jsx)('p',{style:{whiteSpace:'pre-wrap'},children:n.notes[V]})
+]})]}),
+"""
+    if s.count(anchorview)!=1: raise SystemExit("calendar view anchor mismatch "+str(p))
+    s=s.replace(anchorview,view+anchorview)
+    dat="z=Object.entries(n.completed).filter(([,e])=>e.length).sort(([e],[t])=>t.localeCompare(e)).slice(0,30);return"
+    rep="z=Object.entries(n.completed).filter(([,e])=>e.length).sort(([e],[t])=>t.localeCompare(e)).slice(0,30),Y=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),X=Array.from({length:42},(_,i)=>{let f=new Date(B.getFullYear(),B.getMonth(),1),o=(f.getDay()+6)%7,date=new Date(B.getFullYear(),B.getMonth(),1-o+i),key=Y(date);return{date,key,inMonth:date.getMonth()===B.getMonth(),count:(n.completed[key]||[]).length,note:!!(n.notes[key]||'').trim()}});return"
+    if s.count(dat)!=1: raise SystemExit("calendar data anchor mismatch "+str(p))
+    s=s.replace(dat,rep)
+    p.write_text(s)
+    print("CALENDAR AND SWIPE INSTALLED:",p)
+
 # Keep the generic Capacitor native bridge; remove Floot-only server/push assets.
 server = root / "public/server"
 if server.exists():
