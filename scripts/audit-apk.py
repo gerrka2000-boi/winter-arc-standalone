@@ -26,15 +26,16 @@ forbidden = (
     "[floot]",
     "__floot",
     "data-floot",
+    "floot",
 )
 hits = []
 with ZipFile(apk) as z:
     names = z.namelist()
     for name in names:
         if name.endswith((".js", ".mjs", ".html", ".json", ".xml", ".dex", ".so", ".txt")):
-            data = z.read(name).decode("utf-8", "ignore")
+            data = z.read(name).decode("utf-8", "ignore").lower()
             for marker in forbidden:
-                if marker in data:
+                if marker.lower() in data:
                     hits.append((name, marker))
     for marker in ("assets/public/server/", "assets/public/floot-push-sw.js", "assets/public/OneSignalSDKWorker.js"):
         if any(name.startswith(marker) for name in names):
