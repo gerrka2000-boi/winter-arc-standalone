@@ -49,15 +49,13 @@ jobs:
       - name: Remove invalid AAPT2 override
         run: |
           set -euxo pipefail
-          echo '--- locate AAPT2 override ---'
-          grep -RIl --exclude-dir=.gradle 'aapt2FromMavenOverride' extracted/android "$HOME/.gradle" 2>/dev/null | while read -r file; do
-            echo "Cleaning $file"
-            sed -i '/aapt2FromMavenOverride/d' "$file"
-          done
-          echo '--- remaining overrides ---'
-          ! grep -RIn --exclude-dir=.gradle 'aapt2FromMavenOverride' extracted/android "$HOME/.gradle" 2>/dev/null || true
+          echo '--- Gradle configuration ---'
+          cat extracted/android/gradle.properties
+          sed -i '/aapt2FromMavenOverride/d' extracted/android/gradle.properties
+          echo '--- remaining override ---'
+          ! grep -n 'aapt2FromMavenOverride' extracted/android/gradle.properties
           echo '--- bundled web entry files ---'
-          find extracted/android/app/src/main/assets -maxdepth 4 -type f 2>/dev/null | head -80
+          find extracted/android/app/src/main/assets -maxdepth 4 -type f | head -80
 
       - name: Build debug APK
         run: |
