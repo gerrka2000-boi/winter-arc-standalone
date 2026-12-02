@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from pathlib import Path
-import re, shutil
+import re, shutil, xml.etree.ElementTree as ET
 
 root = Path("extracted/android/app/src/main/assets")
 tick = chr(96)
@@ -73,17 +73,26 @@ print("PACKAGE ID replacements:", changed)
 # Remove the Floot-only deep-link activity and its manifest registration.
 manifest = android / "app/src/main/AndroidManifest.xml"
 if manifest.exists():
-    xml = manifest.read_text()
-    xml, removed = re.subn(
-        r'<activity[^>]*FlootLinkRouterActivity[^>]*(?:/>|>.*?</activity>)',
-        '',
-        xml,
-        flags=re.S,
-    )
-    if "FlootLinkRouterActivity" in xml:
+    ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+    tree = ET.parse(manifest)
+    manifest_root = tree.getroot()
+    parents = {child: parent for parent in manifest_root.iter() for child in parent}
+    targets = []
+    for element in manifest_root.iter():
+        if any("FlootLinkRouterActivity" in value for value in element.attrib.values()):
+            current = element
+            while current is not None and current.tag.split("}")[-1] not in {"activity", "activity-alias"}:
+                current = parents.get(current)
+            if current is not None and current not in targets:
+                targets.append(current)
+    for target in targets:
+        parent = parents.get(target)
+        if parent is not None:
+            parent.remove(target)
+    tree.write(manifest, encoding="utf-8", xml_declaration=True)
+    if "FlootLinkRouterActivity" in manifest.read_text():
         raise SystemExit("ERROR: Floot link router remains in AndroidManifest.xml")
-    manifest.write_text(xml)
-    print("REMOVED Floot manifest activity:", removed)
+    print("REMOVED Floot manifest activity nodes:", len(targets))
 
 java_root = android / "app/src/main/java"
 old_pkg = java_root / "app/floot/u27095146a1ce4ff689a0abf0e3dba707"
