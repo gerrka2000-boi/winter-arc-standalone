@@ -133,13 +133,17 @@ new_pkg = java_root / "com/gerrka/winterarc"
 new_pkg.mkdir(parents=True, exist_ok=True)
 if main_activity.exists():
     shutil.move(str(main_activity), str(new_pkg / "MainActivity.java"))
-clean_main = new_pkg / "MainActivity.java"
-clean_main.write_text(
-    "package com.gerrka.winterarc;\n\n"
-    "import com.getcapacitor.BridgeActivity;\n\n"
-    "public class MainActivity extends BridgeActivity {}\n"
-)
-print("REPLACED Floot-specific MainActivity with plain Capacitor BridgeActivity")
+main_file = new_pkg / "MainActivity.java"
+if not main_file.exists():
+    raise SystemExit("ERROR: MainActivity.java missing after package migration")
+native_source = main_file.read_text()
+native_source = native_source.replace("FLOOT_", "WINTER_ARC_")
+native_source = native_source.replace("Floot", "WinterArc")
+native_source = native_source.replace("floot", "winterArc")
+if re.search("floot", native_source, re.I):
+    raise SystemExit("ERROR: Floot identifier remains in native MainActivity")
+main_file.write_text(native_source)
+print("REBRANDED native system-bars plugin as WinterArcSystemBars; Android 15+ inset logic preserved")
 if old_pkg.exists():
     for parent in (old_pkg, old_pkg.parent, old_pkg.parent.parent):
         try:
