@@ -23,6 +23,10 @@ jobs:
           ARCHIVE="$(find . -maxdepth 1 -name 'mobile-builds-*.zip' -print -quit)"
           test -n "$ARCHIVE"
           unzip -q "$ARCHIVE" -d extracted
+          mkdir -p extracted/android/app/src/main/res/drawable-nodpi
+          curl -fL --retry 3 "https://wint.floot.app/_cdn/static/594414e2-67b2-40b3-a670-615aa3726d86-winter-arc-launcher-icon.jpg" -o extracted/android/app/src/main/res/drawable-nodpi/winter_arc_icon.png
+          file extracted/android/app/src/main/res/drawable-nodpi/winter_arc_icon.png
+          python3 -c "from pathlib import Path; p=Path('extracted/android/app/src/main/res/drawable-nodpi/winter_arc_icon.png'); assert p.read_bytes().startswith(bytes.fromhex('89504e470d0a1a0a')) and p.stat().st_size > 100000, 'launcher icon download is invalid'"
           python3 scripts/strip-floot.py
           echo '--- Native MainActivity source ---'
           cat extracted/android/app/src/main/java/com/gerrka/winterarc/MainActivity.java
