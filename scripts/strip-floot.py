@@ -335,7 +335,7 @@ public class WinterArcFilesPlugin extends Plugin {
 register_anchor = "registerPlugin(WinterArcSystemBarsPlugin.class);"
 if native_source.count(register_anchor) != 1:
     raise SystemExit("ERROR: native plugin registration anchor mismatch")
-native_source = native_source.replace(register_anchor, register_anchor + "\\n        registerPlugin(WinterArcFilesPlugin.class);")
+native_source = native_source.replace(register_anchor, register_anchor + "\n        registerPlugin(WinterArcFilesPlugin.class);")
 main_file.write_text(native_source)
 print("REGISTERED native Android SAF JSON exporter")
 print("REBRANDED native system-bars plugin as WinterArcSystemBars; Android 15+ inset logic preserved")
