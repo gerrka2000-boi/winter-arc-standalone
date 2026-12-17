@@ -147,7 +147,7 @@ n.notes[V]&&(0,a.jsx)('p',{style:{whiteSpace:'pre-wrap'},children:n.notes[V]})
     rep="z=Object.entries(n.completed).filter(([,e])=>e.length).sort(([e],[t])=>t.localeCompare(e)).slice(0,30),Y=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),X=Array.from({length:42},(_,i)=>{let f=new Date(B.getFullYear(),B.getMonth(),1),o=(f.getDay()+6)%7,date=new Date(B.getFullYear(),B.getMonth(),1-o+i),key=Y(date);return{date,key,inMonth:date.getMonth()===B.getMonth(),count:(n.completed[key]||[]).length,note:!!(n.notes[key]||'').trim()}});return"
     if s.count(dat)!=1: raise SystemExit("calendar data anchor mismatch "+str(p))
     s=s.replace(dat,rep)
-    backup_handlers = """},exportBackup=()=>{try{let payload={format:'winter-arc-backup',version:1,exportedAt:new Date().toISOString(),data:n,background:h||'',appearance:{textColor,accentColor,overlay}},name='winter-arc-backup-'+new Date().toISOString().slice(0,10)+'.json',file=new File([JSON.stringify(payload,null,2)],name,{type:'application/json'});if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Winter Arc backup'}).then(()=>w('Резервная копия передана в меню сохранения.')).catch(()=>{});return}let url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),3000);w('Резервная копия подготовлена.')}catch{w('Не удалось создать JSON-копию.')}},importBackup=async file=>{if(!file)return;try{if(file.size>10000000)throw Error('Файл слишком большой.');let payload=JSON.parse(await file.text());if(payload?.format==='winter-arc-storage-dump'&&payload?.version===1&&payload.storage&&typeof payload.storage==='object'&&!Array.isArray(payload.storage)){let recovered=null;for(let value of Object.values(payload.storage)){try{let candidate=typeof value==='string'?JSON.parse(value):value;if(candidate&&Array.isArray(candidate.habits)&&Array.isArray(candidate.workouts)&&candidate.completed&&typeof candidate.completed==='object'&&candidate.notes&&typeof candidate.notes==='object'){recovered=candidate;break}}catch{}}if(!recovered)throw Error('В переносе не найдены данные Winter Arc.');payload={format:'winter-arc-backup',version:1,data:recovered,background:typeof payload.storage['winter-arc-background']==='string'?payload.storage['winter-arc-background']:'',appearance:{}}}let data=payload&&payload.data;if(payload?.format!=='winter-arc-backup'||payload?.version!==1||!data||!Array.isArray(data.habits)||!data.habits.every(d)||data.habits.length>80||!Array.isArray(data.workouts)||!data.workouts.every(f)||data.workouts.length>40||!data.completed||typeof data.completed!=='object'||Array.isArray(data.completed)||!Object.values(data.completed).every(items=>Array.isArray(items)&&items.every(id=>typeof id==='string'))||!data.notes||typeof data.notes!=='object'||Array.isArray(data.notes)||!Object.values(data.notes).every(note=>typeof note==='string'))throw Error('Структура резервной копии повреждена или не поддерживается.');if(payload.background!==undefined&&(typeof payload.background!=='string'||(payload.background&&!payload.background.startsWith('data:image/'))||payload.background.length>6000000))throw Error('Фоновое изображение в файле некорректно.');let appearance=payload.appearance||{};if(appearance.textColor&&!/^#[0-9a-f]{6}$/i.test(appearance.textColor)||appearance.accentColor&&!/^#[0-9a-f]{6}$/i.test(appearance.accentColor)||appearance.overlay!==undefined&&(!Number.isFinite(appearance.overlay)||appearance.overlay<.15||appearance.overlay>.85))throw Error('Настройки оформления в файле некорректны.');setBackup(payload);setBackupName(file.name);w('Файл проверен. Подтверди восстановление ниже.')}catch(error){setBackup(null);w(error?.message||'Не удалось прочитать резервную копию.')}},restoreBackup=()=>{if(!backup)return;if(!window.confirm('Восстановить эту копию? Текущие привычки, отметки, заметки и оформление будут заменены.'))return;c(backup.data);g(backup.background||'');if(backup.background)localStorage.setItem('winter-arc-background',backup.background);else localStorage.removeItem('winter-arc-background');let appearance=backup.appearance||{};setTextColor(appearance.textColor||'#29252D');setAccentColor(appearance.accentColor||'#705C93');setOverlay(appearance.overlay??.48);setBackup(null);setBackupName('');w('Резервная копия восстановлена на этом устройстве.')},"""
+    backup_handlers = """},exportBackup=()=>{try{let payload={format:'winter-arc-backup',version:1,exportedAt:new Date().toISOString(),data:n,background:h||'',appearance:{textColor,accentColor,overlay}},name='winter-arc-backup-'+new Date().toISOString().slice(0,10)+'.json',file=new File([JSON.stringify(payload,null,2)],name,{type:'application/json'});let nativeFiles=window.Capacitor?.Plugins?.WinterArcFiles;if(nativeFiles?.saveJson){nativeFiles.saveJson({filename:name,content:JSON.stringify(payload,null,2)}).then(()=>w('JSON-файл сохранён.')).catch(error=>w(error?.message||'Не удалось сохранить JSON-файл.'));return}if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Winter Arc backup'}).then(()=>w('JSON-файл передан в меню сохранения.')).catch(()=>{});return}let url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),3000);w('Браузер подготовил загрузку; проверь папку загрузок.')}catch{w('Не удалось создать JSON-копию.')}},importBackup=async file=>{if(!file)return;try{if(file.size>10000000)throw Error('Файл слишком большой.');let payload=JSON.parse(await file.text());if(payload?.format==='winter-arc-storage-dump'&&payload?.version===1&&payload.storage&&typeof payload.storage==='object'&&!Array.isArray(payload.storage)){let recovered=null;for(let value of Object.values(payload.storage)){try{let candidate=typeof value==='string'?JSON.parse(value):value;if(candidate&&Array.isArray(candidate.habits)&&Array.isArray(candidate.workouts)&&candidate.completed&&typeof candidate.completed==='object'&&candidate.notes&&typeof candidate.notes==='object'){recovered=candidate;break}}catch{}}if(!recovered)throw Error('В переносе не найдены данные Winter Arc.');payload={format:'winter-arc-backup',version:1,data:recovered,background:typeof payload.storage['winter-arc-background']==='string'?payload.storage['winter-arc-background']:'',appearance:{}}}let data=payload&&payload.data;if(payload?.format!=='winter-arc-backup'||payload?.version!==1||!data||!Array.isArray(data.habits)||!data.habits.every(d)||data.habits.length>80||!Array.isArray(data.workouts)||!data.workouts.every(f)||data.workouts.length>40||!data.completed||typeof data.completed!=='object'||Array.isArray(data.completed)||!Object.values(data.completed).every(items=>Array.isArray(items)&&items.every(id=>typeof id==='string'))||!data.notes||typeof data.notes!=='object'||Array.isArray(data.notes)||!Object.values(data.notes).every(note=>typeof note==='string'))throw Error('Структура резервной копии повреждена или не поддерживается.');if(payload.background!==undefined&&(typeof payload.background!=='string'||(payload.background&&!payload.background.startsWith('data:image/'))||payload.background.length>6000000))throw Error('Фоновое изображение в файле некорректно.');let appearance=payload.appearance||{};if(appearance.textColor&&!/^#[0-9a-f]{6}$/i.test(appearance.textColor)||appearance.accentColor&&!/^#[0-9a-f]{6}$/i.test(appearance.accentColor)||appearance.overlay!==undefined&&(!Number.isFinite(appearance.overlay)||appearance.overlay<.15||appearance.overlay>.85))throw Error('Настройки оформления в файле некорректны.');setBackup(payload);setBackupName(file.name);w('Файл проверен. Подтверди восстановление ниже.')}catch(error){setBackup(null);w(error?.message||'Не удалось прочитать резервную копию.')}},restoreBackup=()=>{if(!backup)return;if(!window.confirm('Восстановить эту копию? Текущие привычки, отметки, заметки и оформление будут заменены.'))return;c(backup.data);g(backup.background||'');if(backup.background)localStorage.setItem('winter-arc-background',backup.background);else localStorage.removeItem('winter-arc-background');let appearance=backup.appearance||{};setTextColor(appearance.textColor||'#29252D');setAccentColor(appearance.accentColor||'#705C93');setOverlay(appearance.overlay??.48);setBackup(null);setBackupName('');w('Резервная копия восстановлена на этом устройстве.')},"""
     backup_anchor = "},z=Object.entries(n.completed)"
     if s.count(backup_anchor)!=1: raise SystemExit("backup handler insertion anchor mismatch "+str(p))
     s=s.replace(backup_anchor,backup_handlers+"z=Object.entries(n.completed)")
@@ -270,6 +270,74 @@ native_source = native_source.replace("floot", "winterArc")
 if re.search("floot", native_source, re.I):
     raise SystemExit("ERROR: Floot identifier remains in native MainActivity")
 main_file.write_text(native_source)
+
+# Register a native Android Storage Access Framework exporter. This opens the
+# system "Save" dialog and writes only after the user chooses a destination.
+plugin_file = new_pkg / "WinterArcFilesPlugin.java"
+plugin_file.write_text("""package com.gerrka.winterarc;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import com.getcapacitor.ActivityResult;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+@CapacitorPlugin(name = "WinterArcFiles")
+public class WinterArcFilesPlugin extends Plugin {
+    @PluginMethod
+    public void saveJson(PluginCall call) {
+        String filename = call.getString("filename");
+        String content = call.getString("content");
+        if (filename == null || content == null) {
+            call.reject("Не переданы имя или содержимое JSON-файла.");
+            return;
+        }
+        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("application/json");
+        intent.putExtra(Intent.EXTRA_TITLE, filename);
+        startActivityForResult(call, intent, "saveJsonResult");
+    }
+
+    @ActivityCallback
+    private void saveJsonResult(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null) {
+            call.reject("Сохранение отменено.");
+            return;
+        }
+        Uri uri = result.getData().getData();
+        if (uri == null) {
+            call.reject("Android не вернул место сохранения.");
+            return;
+        }
+        String content = call.getString("content");
+        try (OutputStream stream = getContext().getContentResolver().openOutputStream(uri, "w")) {
+            if (stream == null) throw new IllegalStateException("Не удалось открыть выбранный файл.");
+            stream.write(content.getBytes(StandardCharsets.UTF_8));
+            stream.flush();
+            JSObject response = new JSObject();
+            response.put("uri", uri.toString());
+            call.resolve(response);
+        } catch (Exception error) {
+            call.reject("Не удалось записать JSON-файл: " + error.getMessage(), error);
+        }
+    }
+}
+""")
+register_anchor = "registerPlugin(WinterArcSystemBarsPlugin.class);"
+if native_source.count(register_anchor) != 1:
+    raise SystemExit("ERROR: native plugin registration anchor mismatch")
+native_source = native_source.replace(register_anchor, register_anchor + "\\n        registerPlugin(WinterArcFilesPlugin.class);")
+main_file.write_text(native_source)
+print("REGISTERED native Android SAF JSON exporter")
 print("REBRANDED native system-bars plugin as WinterArcSystemBars; Android 15+ inset logic preserved")
 if old_pkg.exists():
     for parent in (old_pkg, old_pkg.parent, old_pkg.parent.parent):
